@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI为什么100 · 可点击原型</title>
+<link rel="stylesheet" href="brand.css">
+<style>html,body{margin:0;height:100%;background:#EDE7DA;font-family:var(--f-cn);color:var(--ink)}#root{height:100%}.proto-wrap{height:100%;display:flex;align-items:center;justify-content:center;gap:40px;padding:24px}.proto-side{width:220px;display:flex;flex-direction:column;gap:6px}.proto-side h2{margin:0 0 4px;font-size:15px;color:var(--ink-2)}.proto-side button{appearance:none;border:0;text-align:left;font:500 14px var(--f-cn);padding:9px 12px;border-radius:12px;background:transparent;color:var(--ink-2);cursor:pointer}.proto-side button:hover{background:rgba(255,255,255,.6)}.proto-side button.on{background:#fff;color:var(--ink);font-weight:700}.proto-tip{margin-top:12px;font-size:13px;line-height:1.6;color:var(--ink-2)}@media (max-width:760px){.proto-side{display:none}}</style>
+</head><body><div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="kit.jsx"></script>
+<script type="text/babel" src="screens-kid.jsx"></script>
+<script type="text/babel" src="screens-parent.jsx"></script>
+<script type="text/babel">
+const SPOKEN = '为什么星星会眨眼睛？';
+function ProtoApp() {
+  const [scr, setScr] = React.useState(() => localStorage.getItem('k100-scr') || 'welcome');
+  const [cards, setCards] = React.useState(1);
+  const [firstUsed, setFirstUsed] = React.useState(false);
+  const [rec, setRec] = React.useState(false);
+  const [tr, setTr] = React.useState('');
+  const [confirmQ, setConfirmQ] = React.useState(null);
+  const [sheet, setSheet] = React.useState(null);
+  const [bought, setBought] = React.useState(0);
+  const [mk, setMk] = React.useState({ q: SPOKEN, stage: 0, act: 0, eta: 14 });
+  const [videos, setVideos] = React.useState(VIDEOS.slice(1));
+  const [cur, setCur] = React.useState(VIDEOS[1]);
+  const [playing, setPlaying] = React.useState(false);
+  const [pos, setPos] = React.useState(42);
+  const timer = React.useRef();
+  const [scale, setScale] = React.useState(1);
+  React.useEffect(() => { const f = () => setScale(Math.min(1, (window.innerHeight - 48) / 874)); f(); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []);
+  React.useEffect(() => { localStorage.setItem('k100-scr', scr); }, [scr]);
+  const go = (s) => { setSheet(null); setConfirmQ(null); setRec(false); setScr(s); };
+
+  const down = () => {
+    if (cards < 1) { setSheet('out'); return; }
+    setRec(true); setTr(''); let i = 0;
+    clearInterval(timer.current);
+    timer.current = setInterval(() => { i++; setTr(SPOKEN.slice(0, i)); if (i >= SPOKEN.length) clearInterval(timer.current); }, 140);
+  };
+  const up = () => { if (!rec) return; clearInterval(timer.current); setRec(false); setConfirmQ(tr.length > 3 ? (tr.endsWith('？') ? tr : tr + '？') : SPOKEN); };
+  const pick = (q) => { if (cards < 1) { setSheet('out'); return; } setConfirmQ(q); };
+  const ask = () => {
+    const q = confirmQ; setConfirmQ(null); setSheet(null); setCards(c => c - 1);
+    const id = 'n' + Date.now();
+    setVideos(v => [{ id, q, t: 'grape', status: 'making' }, ...v]);
+    setMk({ id, q, stage: 0, act: 0, eta: 14 }); setScr('making');
+  };
+  React.useEffect(() => {
+    if (scr !== 'making' && !videos.some(v => v.status === 'making')) return;
+    if (mk.stage >= 2) return;
+    const t = setTimeout(() => {
+      setMk(m => {
+        if (m.stage === 0) return { ...m, stage: 1, eta: 12 };
+        if (m.act < 3) return { ...m, act: m.act + 1, eta: m.eta - 3 };
+        setVideos(v => v.map(x => x.id === m.id ? { ...x, status: undefined, dur: '1:41', when: '刚刚' } : x));
+        return { ...m, stage: 2 };
+      });
+    }, mk.stage === 0 ? 2600 : 2000);
+    return () => clearTimeout(t);
+  }, [mk, scr]);
+  React.useEffect(() => { if (!playing) return; const t = setInterval(() => setPos(p => p >= 101 ? 0 : p + 1), 1000); return () => clearInterval(t); }, [playing]);
+
+  const open = (v) => { if (v.status === 'making') { setScr('making'); return; } setCur(v); setPos(0); setPlaying(false); setScr('player'); };
+  const buy = (p) => { setCards(c => c + p.n); if (p.id === 'first') setFirstUsed(true); setBought(p.n); setSheet('bought'); };
+  const tab = (t) => go(t);
+
+  let body;
+  if (scr === 'welcome') body = <WelcomeScreen onStart={() => go('register')} onLogin={() => go('register')} />;
+  else if (scr === 'register') body = <RegisterScreen onBack={() => go('welcome')} onDone={() => go('home')} />;
+  else if (scr === 'home') body = <HomeScreen cards={cards} recording={rec} transcript={tr} confirmQ={confirmQ} onParent={() => go('gate')} onCards={() => go('gate')} onDown={down} onUp={up} onPick={pick} onType={() => cards < 1 ? setSheet('out') : setSheet('type')} tab="home" onTab={tab} onAsk={ask} onRedo={() => setConfirmQ(null)} />;
+  else if (scr === 'making') body = <MakingScreen q={mk.q} stage={mk.stage} act={mk.act} eta={Math.max(1, mk.eta)} onBack={() => go('videos')} onCancel={() => { setCards(c => c + 1); setVideos(v => v.filter(x => x.id !== mk.id)); go('home'); }} onWatch={() => open({ id: mk.id, q: mk.q, t: 'grape' })} />;
+  else if (scr === 'videos') body = <VideosScreen cards={cards} videos={videos} onOpen={open} onParent={() => go('gate')} tab="videos" onTab={tab} />;
+  else if (scr === 'player') body = <PlayerScreen v={cur} playing={playing} pos={pos} onToggle={() => setPlaying(p => !p)} onBack={() => go('videos')} onAskNext={() => { go('home'); setTimeout(() => pick('为什么傍晚的天空是橙红色的？'), 50); }} onAgain={() => go('home')} />;
+  else if (scr === 'gate') body = <ParentGate onBack={() => go('home')} onPass={() => go('parent')} />;
+  else if (scr === 'parent') body = <ParentCenter cards={cards} firstUsed={firstUsed} onBack={() => go('home')} onBuy={buy} />;
+
+  const NAV = [['welcome', '欢迎'], ['register', '家长注册'], ['home', '提问首页'], ['making', '制作等待'], ['videos', '我的视频'], ['player', '播放页'], ['gate', '家长验证'], ['parent', '家长中心 · 好奇卡']];
+  return <div className="proto-wrap">
+    <div className="proto-side"><h2>页面</h2>{NAV.map(([k, l]) => <button key={k} className={scr === k ? 'on' : ''} onClick={() => go(k)}>{l}</button>)}
+      <div className="proto-tip">提问页：按住黄色按钮说话，松开确认。<br />家长验证答案：42。<br />好奇卡初始 1 张，用完会提示找家长。</div></div>
+    <div style={{ width: 402 * scale, height: 874 * scale }}>
+      <div style={{ transform: `scale(${scale})`, transformOrigin: '0 0' }}>
+        <IOSDevice>{body}
+          {sheet === 'out' && <OutOfCardsSheet onParent={() => go('gate')} onClose={() => { setSheet(null); }} />}
+          {sheet === 'type' && <TypeSheet onAsk={(t) => { setSheet(null); setConfirmQ(t); }} onClose={() => setSheet(null)} />}
+          {sheet === 'bought' && <BoughtSheet n={bought} onClose={() => go('home')} />}
+        </IOSDevice>
+      </div>
+    </div>
+  </div>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<ProtoApp />);
+</script></body></html>

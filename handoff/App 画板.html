@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>AI为什么100 · App 画板</title>
+<link rel="stylesheet" href="brand.css">
+<style>html,body{margin:0;height:100%}#root{height:100%}.sw{display:flex;flex-direction:column;gap:6px;font:500 13px var(--f-cn);color:var(--ink-2)}.sw i{display:block;width:100%;height:72px;border-radius:16px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}</style>
+</head><body><div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="kit.jsx"></script>
+<script type="text/babel" src="screens-kid.jsx"></script>
+<script type="text/babel" src="screens-parent.jsx"></script>
+<script type="text/babel">
+const P = ({ children }) => <IOSDevice>{children}</IOSDevice>;
+const A = (id, label, el) => <DCArtboard key={id} id={id} label={label} width={402} height={874}><P>{el}</P></DCArtboard>;
+const noop = () => {};
+function Board() {
+  return <DesignCanvas>
+    <DCSection id="sys" title="视觉系统" subtitle="暖纸底 + 太阳黄 + 墨色；四个主题柔色只做底，不做字">
+      <DCArtboard id="color" label="色彩" width={520} height={420}>
+        <div style={{ padding: 28, background: '#fff', height: '100%', fontFamily: 'var(--f-cn)', display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14, alignContent: 'start' }}>
+          {[['--sun', '太阳黄 · 按钮/强调'], ['--sun-deep', '按钮厚度'], ['--sun-wash', '高亮底'], ['--ink', '墨色 · 文字/深按钮'], ['--paper', '纸底'], ['--sky', '天空'], ['--leaf', '动物'], ['--coral', '身体'], ['--grape', '宇宙'], ['--ink-2', '次要文字'], ['--line', '描边']].map(([v, l]) => <div key={v} className="sw"><i style={{ background: `var(${v})` }}></i>{l}</div>)}
+        </div>
+      </DCArtboard>
+      <DCArtboard id="type" label="字体与按钮" width={520} height={420}>
+        <div style={{ padding: 28, background: 'var(--paper)', height: '100%', fontFamily: 'var(--f-cn)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ fontWeight: 900, fontSize: 34, letterSpacing: -0.6 }}>为什么冰会浮在水上？</div>
+          <div style={{ fontSize: 16, color: 'var(--ink-2)' }}>标题 Noto Sans SC Black · 正文 Regular 16–18</div>
+          <div style={{ fontFamily: 'var(--f-num)', fontWeight: 800, fontSize: 44, lineHeight: 1 }}>¥49 · 10 · 1:41</div>
+          <div style={{ fontSize: 14, color: 'var(--ink-2)' }}>数字 Baloo 2 —— 价格、张数、时长</div>
+          <div style={{ display: 'flex', gap: 10, marginTop: 6 }}><button className="k-btn k-btn-primary">就问这个！</button><button className="k-btn k-btn-dark">请爸爸妈妈来</button></div>
+          <button className="k-btn k-btn-ghost" style={{ alignSelf: 'flex-start' }}><Ic n="redo" s={19} />重新说</button>
+        </div>
+      </DCArtboard>
+      <DCArtboard id="bot" label="小问 · 占位形象（5 种状态）" width={720} height={420}>
+        <div style={{ padding: 28, background: 'var(--sun-wash)', height: '100%', fontFamily: 'var(--f-cn)', display: 'grid', gridTemplateColumns: 'repeat(5,1fr)', gap: 10, alignItems: 'end' }}>
+          {[['idle', '待命'], ['listen', '在听'], ['think', '在想'], ['paint', '在画'], ['happy', '做好了']].map(([m, l]) => <div key={m} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}><Bot size={100} mood={m} /><b style={{ fontSize: 15 }}>{l}</b></div>)}
+          <p style={{ gridColumn: '1/-1', margin: '18px 0 0', fontSize: 14, lineHeight: 1.6, color: 'var(--ink-2)' }}>几何占位：白色头壳 + 墨色屏幕脸 + 黄色天线/身体。替换真图时保持这 5 种状态即可，App 内每个状态都有固定出现位置。</p>
+        </div>
+      </DCArtboard>
+    </DCSection>
+    <DCSection id="onb" title="1 · 首次进入" subtitle="孩子先见到小问，再把手机交给家长注册">
+      {A('welcome', '欢迎', <WelcomeScreen />)}
+      {A('register', '家长注册（送 1 张好奇卡）', <RegisterScreen />)}
+    </DCSection>
+    <DCSection id="ask" title="2 · 提问" subtitle="按住说话 → 实时字幕 → 确认；不会说的点示例或打字">
+      {A('home', '提问首页', <HomeScreen cards={3} />)}
+      {A('rec', '录音中', <HomeScreen cards={3} recording transcript="为什么星星会眨" />)}
+      {A('confirm', '确认问题', <HomeScreen cards={3} confirmQ="为什么星星会眨眼睛？" onAsk={noop} onRedo={noop} />)}
+      {A('type', '打字提问', <><HomeScreen cards={3} /><TypeSheet onAsk={noop} onClose={noop} /></>)}
+      {A('out', '好奇卡用完', <><HomeScreen cards={0} /><OutOfCardsSheet onParent={noop} onClose={noop} /></>)}
+    </DCSection>
+    <DCSection id="make" title="3 · 制作等待" subtitle="三段进度 + 小问在做什么 + 一条冷知识；可以离开">
+      {A('queue', '排队中', <MakingScreen stage={0} eta={14} />)}
+      {A('making', '画画配音中', <MakingScreen stage={1} act={2} eta={9} />)}
+      {A('done', '做好了', <MakingScreen stage={2} />)}
+    </DCSection>
+    <DCSection id="watch" title="4 · 看视频" subtitle="封面网格 + 播放页：一句话结论、在家小实验、小问追问">
+      {A('videos', '我的视频', <VideosScreen cards={3} />)}
+      {A('player', '播放页', <PlayerScreen />)}
+    </DCSection>
+    <DCSection id="parent" title="5 · 家长" subtitle="算术题挡住孩子；好奇卡按次购买，不订阅">
+      {A('gate', '家长验证', <ParentGate onBack={noop} onPass={noop} />)}
+      {A('center', '家长中心 · 买好奇卡', <ParentCenter cards={1} onBuy={noop} />)}
+      {A('bought', '购买成功', <><ParentCenter cards={11} firstUsed onBuy={noop} /><BoughtSheet n={10} onClose={noop} /></>)}
+    </DCSection>
+  </DesignCanvas>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Board />);
+</script></body></html>

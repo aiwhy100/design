@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>AI为什么100 · Logo 方案</title>
+<link rel="stylesheet" href="brand.css">
+<style>html,body{margin:0;height:100%;font-family:var(--f-cn);color:var(--ink)}#root{height:100%}.lg-ab{height:100%;display:flex;align-items:center;justify-content:center;gap:28px;padding:24px}.lg-cap{font-size:13px;color:var(--ink-2);text-align:center;margin-top:8px}</style>
+</head><body><div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="design-canvas.jsx"></script>
+<script type="text/babel">
+const INK = '#1F2933', SUN = '#FFB300', PAPER = '#FFFCF5';
+
+// A：小问的头 = 问号的点，天线弯成问号
+function MarkA({ h = 100, c = INK, fill = '#fff', eye = SUN, mono }) {
+  return <svg height={h} viewBox="0 0 100 100" style={{ display: 'block', overflow: 'visible' }}>
+    <path d="M38 22a12 12 0 1 1 18 10.4c-3.6 2-6 4.6-6 8.6v2" fill="none" stroke={c} strokeWidth="6.5" strokeLinecap="round" />
+    <rect x="12" y="44" width="76" height="50" rx="22" fill={mono ? 'none' : fill} stroke={c} strokeWidth="6.5" />
+    {!mono && <rect x="22" y="53" width="56" height="32" rx="12" fill={c} />}
+    <rect x="34" y="60" width="8" height="13" rx="4" fill={mono ? c : eye} />
+    <rect x="58" y="60" width="8" height="13" rx="4" fill={mono ? c : eye} />
+    <path d="M45 77.5q5 4 10 0" fill="none" stroke={mono ? c : eye} strokeWidth="3.6" strokeLinecap="round" />
+  </svg>;
+}
+// B：?00 —— 问号代替 1，两个 0 是看向问号的眼睛
+function MarkB({ h = 100, c = INK, fill = '#fff', mono }) {
+  return <svg height={h} viewBox="0 0 132 64" style={{ display: 'block', overflow: 'visible' }}>
+    <path d="M6 20a14 14 0 1 1 21 12.1c-4.2 2.4-7 5.2-7 9.9v2.5" fill="none" stroke={c} strokeWidth="8" strokeLinecap="round" />
+    <circle cx="20" cy="55.5" r="5" fill={c} />
+    {[58, 104].map(x => <g key={x}>
+      <circle cx={x} cy="36" r="19" fill={mono ? 'none' : fill} stroke={c} strokeWidth="8" />
+      <circle cx={x - 6} cy="29.5" r="7" fill={c} />
+      {!mono && <circle cx={x - 3.6} cy="27" r="2" fill={fill} />}
+    </g>)}
+  </svg>;
+}
+// C：对话气泡里的「为什么」
+function MarkC({ h = 100, c = INK, tc, fill = SUN, mono, en }) {
+  return <svg height={h} viewBox="0 0 100 84" style={{ display: 'block', overflow: 'visible' }}>
+    <path d="M34 4h32a30 30 0 0 1 0 60H44L23 80l3.5-17.5A30 30 0 0 1 34 4z" fill={mono ? 'none' : fill} stroke={c} strokeWidth="6" strokeLinejoin="round" />
+    <text x="50" y={en ? 44.5 : 43.5} textAnchor="middle" fill={mono ? c : (tc || INK)} style={en ? { font: '800 27px var(--f-num)', letterSpacing: 1 } : { font: '900 24px var(--f-cn)' }}>{en ? 'WHY' : '为什么'}</text>
+  </svg>;
+}
+
+const num = (s, c) => ({ fontFamily: 'var(--f-num)', fontWeight: 800, fontSize: s, color: c, lineHeight: 1 });
+function WordCN({ s = 34, c = INK, accent }) {
+  return <span style={{ display: 'inline-flex', alignItems: 'baseline', whiteSpace: 'nowrap', letterSpacing: -0.02 * s }}>
+    <span style={num(s * 1.04, c)}>AI</span><span style={{ font: `900 ${s}px/1 var(--f-cn)`, color: c, margin: `0 ${s * .06}px` }}>为什么</span><span style={num(s * 1.04, accent || c)}>100</span>
+  </span>;
+}
+function WordEN({ s = 14, c = 'var(--ink-2)' }) {
+  return <span style={{ ...num(s, c), letterSpacing: s * 0.28 }}>AIWHY100</span>;
+}
+function WordC({ s = 34, c = INK, en, bubble = SUN }) {
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: s * .12, whiteSpace: 'nowrap' }}>
+    <span style={num(s * 1.1, c)}>AI</span><MarkC h={s * 1.9} c={c} fill={bubble} en={en} /><span style={num(s * 1.1, c)}>100</span>
+  </span>;
+}
+
+const ICON = {
+  a: (s) => <div style={{ width: s, height: s, borderRadius: '22.5%', background: SUN, display: 'grid', placeItems: 'center' }}><div style={{ marginTop: s * .02 }}><MarkA h={s * .66} /></div></div>,
+  b: (s) => <div style={{ width: s, height: s, borderRadius: '22.5%', background: SUN, display: 'grid', placeItems: 'center' }}><MarkB h={s * .37} /></div>,
+  c: (s) => <div style={{ width: s, height: s, borderRadius: '22.5%', background: INK, display: 'grid', placeItems: 'center' }}><div style={{ marginTop: s * .05 }}><MarkC h={s * .6} c={INK} fill={SUN} /></div></div>,
+};
+const AVATAR = (id, s, dark) => <div style={{ width: s, height: s, borderRadius: '50%', overflow: 'hidden', background: dark ? INK : SUN, display: 'grid', placeItems: 'center' }}>
+  {id === 'a' ? <MarkA h={s * .6} c={dark ? '#fff' : INK} fill={dark ? INK : '#fff'} /> : id === 'b' ? <MarkB h={s * .3} c={dark ? '#fff' : INK} fill={dark ? INK : '#fff'} /> : <div style={{ marginTop: s * .06 }}><MarkC h={s * .56} c={INK} fill={dark ? SUN : '#fff'} /></div>}
+</div>;
+const MONO = (id, h, c) => id === 'a' ? <MarkA h={h} c={c} mono /> : id === 'b' ? <MarkB h={h * .48} c={c} mono /> : <MarkC h={h * .84} c={c} mono />;
+
+function Horizontal({ id, dark }) {
+  const fg = dark ? '#fff' : INK, sub = dark ? 'rgba(255,255,255,.72)' : 'var(--ink-2)';
+  if (id === 'c') return <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}><WordC s={34} c={dark ? '#fff' : INK} /><WordEN s={13} c={sub} /></div>;
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+    {id === 'a' ? <MarkA h={72} c={fg} fill={dark ? INK : '#fff'} /> : <MarkB h={40} c={fg} fill={dark ? INK : '#fff'} />}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><WordCN s={34} c={fg} accent={dark ? SUN : undefined} /><WordEN s={13} c={sub} /></div>
+  </div>;
+}
+function Vertical({ id }) {
+  return <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14 }}>
+    {id === 'a' ? <MarkA h={130} /> : id === 'b' ? <MarkB h={66} /> : <MarkC h={120} />}
+    <WordCN s={30} /><WordEN s={13} />
+  </div>;
+}
+function English({ id, dark }) {
+  const fg = dark ? '#fff' : INK;
+  if (id === 'c') return <WordC s={34} c={fg} en />;
+  return <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+    {id === 'a' ? <MarkA h={64} c={fg} fill={dark ? INK : '#fff'} /> : <MarkB h={36} c={fg} fill={dark ? INK : '#fff'} />}
+    <span style={{ ...num(44, fg), letterSpacing: 1 }}>AIWHY<span style={{ color: dark ? SUN : 'var(--sun-deep)' }}>100</span></span>
+  </div>;
+}
+
+const CONCEPTS = [
+  { id: 'a', title: 'A · 小问就是问号', sub: '小问的头就是问号下面那个点，天线弯成问号。Logo 和吉祥物是同一个形象，孩子一眼就认得出' },
+  { id: 'b', title: 'B · ?00 好奇的眼睛', sub: '问号代替「1」，两个「0」是看向问号的眼睛。纯符号，不依赖角色，延续现在的问号图标' },
+  { id: 'c', title: 'C · 说出「为什么」', sub: '字标做主角：「为什么」放进对话气泡，表示孩子开口提问。图标直接就是这个气泡' },
+];
+const Pane = ({ bg = '#fff', children, style }) => <div className="lg-ab" style={{ background: bg, ...style }}>{children}</div>;
+
+function Board() {
+  return <DesignCanvas>
+    {CONCEPTS.map(k => <DCSection key={k.id} id={k.id} title={k.title} subtitle={k.sub}>
+      <DCArtboard id={k.id + '-icon'} label="App 图标 · 1024 / 180 / 60 / 40" width={460} height={280}>
+        <Pane bg="#EDE7DA" style={{ alignItems: 'flex-end' }}>
+          {[180, 60, 40, 29].map(s => <div key={s} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{ICON[k.id](s)}<div className="lg-cap">{s}</div></div>)}
+        </Pane>
+      </DCArtboard>
+      <DCArtboard id={k.id + '-h'} label="横版组合 · 官网 / 物料" width={560} height={300}>
+        <div style={{ height: '100%', display: 'grid', gridTemplateRows: '1fr 1fr' }}><Pane bg={PAPER}><Horizontal id={k.id} /></Pane><Pane bg={INK}><Horizontal id={k.id} dark /></Pane></div>
+      </DCArtboard>
+      <DCArtboard id={k.id + '-v'} label="竖版组合 · 海报 / 包装" width={320} height={300}>
+        <Pane bg="var(--sun-wash)"><Vertical id={k.id} /></Pane>
+      </DCArtboard>
+      <DCArtboard id={k.id + '-av'} label="社交头像" width={320} height={300}>
+        <Pane bg="#fff">{[false, true].map(d => <div key={String(d)} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{AVATAR(k.id, 120, d)}<div className="lg-cap">{d ? '深色' : '主色'}</div></div>)}</Pane>
+      </DCArtboard>
+      <DCArtboard id={k.id + '-mono'} label="单色 · 小尺寸 · 视频角标" width={600} height={300}>
+        <div style={{ height: '100%', display: 'grid', gridTemplateColumns: '1fr 1fr 220px' }}>
+          <Pane bg="#fff" style={{ alignItems: 'flex-end', gap: 18 }}>{[48, 32, 20].map(h => <div key={h} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{MONO(k.id, h, INK)}<div className="lg-cap">{h}px</div></div>)}</Pane>
+          <Pane bg={INK} style={{ alignItems: 'flex-end', gap: 18 }}>{[48, 32, 20].map(h => <div key={h} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>{MONO(k.id, h, '#fff')}<div className="lg-cap" style={{ color: 'rgba(255,255,255,.72)' }}>{h}px</div></div>)}</Pane>
+          <div style={{ position: 'relative', background: '#FAF6EE' }}>
+            <img src="assets/cover-sky.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <div style={{ position: 'absolute', right: 12, bottom: 12, display: 'flex', alignItems: 'center', gap: 6, padding: '5px 9px', borderRadius: 99, background: 'rgba(31,41,51,.55)' }}>{MONO(k.id, 18, '#fff')}<span style={{ ...num(12, '#fff'), letterSpacing: 1 }}>AIWHY100</span></div>
+          </div>
+        </div>
+      </DCArtboard>
+      <DCArtboard id={k.id + '-en'} label="英文版 · AIWHY100" width={560} height={300}>
+        <div style={{ height: '100%', display: 'grid', gridTemplateRows: '1fr 1fr' }}><Pane bg={PAPER}><English id={k.id} /></Pane><Pane bg={INK}><English id={k.id} dark /></Pane></div>
+      </DCArtboard>
+    </DCSection>)}
+  </DesignCanvas>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Board />);
+</script></body></html>

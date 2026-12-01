@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI为什么100 · 宣传动画</title>
+<link rel="stylesheet" href="brand.css">
+<style>html,body{margin:0;height:100%;background:#1a1a1a}#root{position:fixed;inset:0}</style>
+<script>window.OM_SCENES = '[{"name":"Hook","dur":2.6,"desc":"孩子的问题在对话气泡里一个字一个字冒出来，小奇竖起耳朵"},{"name":"Ask","dur":3,"desc":"手机升起：按住说话、实时字幕、点「就问这个」"},{"name":"Make","dur":6.5,"desc":"为什么要等十分钟：查答案、写脚本、画动画、配声音、做检查，五步逐条打勾；最后一句「每一步都是现场做的，所以每个问题都有一集只属于他的视频」"},{"name":"Watch","dur":2.2,"desc":"成片封面放大播放，标题：100 秒讲明白一个为什么"},{"name":"End","dur":2.2,"desc":"黄色收尾：品牌、口号、首次体验 ¥1"}]';</script>
+<script>window.OM_PLAYBACK = '{"mode":"loop"}';</script>
+<script>window.TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"motionEditor":true}/*EDITMODE-END*/;</script>
+</head><body><div id="root"></div>
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script type="text/babel" src="animations-v3.jsx"></script>
+<script type="text/babel" src="tweaks-panel.jsx"></script>
+<script type="text/babel" src="ios-frame.jsx"></script>
+<script type="text/babel" src="kit.jsx"></script>
+<script type="text/babel" src="screens-kid.jsx"></script>
+<script type="text/babel" src="screens-parent.jsx"></script>
+<script type="text/babel" src="marketing.jsx"></script>
+<script type="text/babel">
+const MOTION = { enter: Easing.easeOutCubic, move: Easing.easeInOutCubic, pop: Easing.easeOutBack };
+const Q = '为什么冰会浮在水上？';
+// 「为什么要等十分钟」五步，文案同官网常见问题（admin/site/i18n/zh.json faq2A）
+const STEPS = [['查答案', '翻权威资料，核实每个事实'], ['写脚本', '用孩子听得懂的话讲'], ['画动画', '把看不见的原理画出来'], ['配声音', '角色配音，原创配乐'], ['做检查', '逐个镜头把关']];
+
+function Piece() {
+  const { T, CUES: C } = useComposition();
+  const a = (from, to, s, e, ease = MOTION.move) => animate({ from, to, start: s, end: e, ease })(T);
+  const kf = (ts, vs, ease = MOTION.move) => interpolate(ts, vs, ease)(T);
+  const H = C.Hook, A = C.Ask, M = C.Make, W = C.Watch, E = C.End;
+
+  // 背景：纸 → 暖黄 → 纸 → 太阳黄
+  const washO = kf([M - .3, M + .3, W - .2, W + .3], [0, 1, 1, 0]);
+  const sunO = a(0, 1, E - .25, E + .35);
+
+  // 气泡（Hook）
+  const chars = Math.floor(a(0, Q.length, H + .5, H + 2.2, Easing.linear));
+  const bubS = a(0, 1, H + .05, H + .55, MOTION.pop);
+  const bubY = a(0, -560, A - .1, A + .55);
+  const bubO = a(1, 0, A + .25, A + .6);
+
+  // 小奇：一个元素贯穿全片
+  const botX = kf([H, A - .1, A + .5, M - .2, M + .4, W - .2, W + .4, E - .2, E + .5], [540, 540, 540, 540, 540, 540, 900, 900, 540]);
+  const botY = kf([H, H + .7, A - .1, A + .5, M - .2, M + .45, W - .2, W + .45, E - .2, E + .5], [2300, 1360, 1360, 2400, 2400, 720, 720, 1700, 1700, 1180]);
+  const botSc = kf([W - .3, W + .1, E - .2, E + .5], [1, .5, .5, .9]);
+  const mood = T < A ? 'listen' : T < M + 4.55 ? 'paint' : 'happy'; // 五步做完（STEP0 + 5 × STEPD）就笑
+  const bob = Math.sin(T * (mood === 'paint' ? 6 : 2.6)) * (mood === 'paint' ? 10 : 14);
+  const tilt = mood === 'paint' ? Math.sin(T * 7) * 7 : 0;
+
+  // 手机（Ask）
+  const phY = kf([A - .05, A + .6, M - .25, M + .35], [1960, 300, 300, 1960], MOTION.move);
+  const recording = T < A + 1.85;
+  const tr = Q.slice(0, Math.floor(a(0, Q.length, A + .55, A + 1.7, Easing.linear)));
+  const confirm = T >= A + 1.85;
+  const pressS = kf([A + 2.45, A + 2.55, A + 2.7], [1, .93, 1]);
+
+  // 制作（Make）
+  const mkO = kf([M + .2, M + .6, W - .25, W + .1], [0, 1, 1, 0]);
+  const STEP0 = M + .55, STEPD = .8; // 每一步 0.8 秒：亮起 → 打勾
+  const stepIn = (k) => a(0, 1, STEP0 + k * STEPD - .25, STEP0 + k * STEPD + .1, MOTION.enter);
+  const stepDone = (k) => T >= STEP0 + (k + 1) * STEPD;
+  const stepOn = (k) => T >= STEP0 + k * STEPD && !stepDone(k);
+  const STEPS_END = STEP0 + STEPS.length * STEPD;
+  const listO = a(1, 0, STEPS_END + .1, STEPS_END + .4);                 // 五步做完 → 清单淡出
+  const lineO = a(0, 1, STEPS_END + .25, STEPS_END + .6, MOTION.enter);   // → 收尾那句话淡入
+
+  // 看视频（Watch）
+  const cardY = kf([W - .3, W + .4, E - .2, E + .4], [1960, 300, 300, -1500]);
+  const ken = a(1, 1.14, W, E + .4, Easing.linear);
+  const playO = a(1, 0, W + .7, W + 1);
+  const vp = a(0, .3, W + .9, E, Easing.linear);
+
+  // 收尾（End）
+  const endO = a(0, 1, E + .3, E + .7, MOTION.enter);
+  const endY = a(60, 0, E + .3, E + .8, MOTION.enter);
+  const offS = a(0, 1, E + .8, E + 1.2, MOTION.pop);
+
+  const head = T < A ? null : T < M ? ['按住说话', '不会打字也能问'] : T < W ? ['为什么要等十分钟？', 'AI 在从零做一集'] : T < E ? ['100 秒', '讲明白一个为什么'] : null;
+  const headKey = T < M ? 0 : T < W ? 1 : 2;
+  const hs = [A, M, W][headKey];
+  const headO = head ? Math.min(a(0, 1, hs + .15, hs + .5), a(1, 0, [M, W, E][headKey] - .3, [M, W, E][headKey])) : 0;
+
+  React.useEffect(() => { const r = document.querySelector('[data-om-exportable-video-with-duration-secs]'); if (r) r.setAttribute('data-screen-label', `${Math.floor(T)}s`); }, [Math.floor(T)]);
+
+  return <div style={{ position: 'absolute', inset: 0, background: 'var(--paper)', fontFamily: 'var(--f-cn)', color: 'var(--ink)', overflow: 'hidden' }}>
+    <div style={{ position: 'absolute', inset: 0, backgroundImage: 'radial-gradient(var(--line-2) 2.4px, transparent 2.4px)', backgroundSize: '44px 44px', opacity: .6 }} />
+    <div style={{ position: 'absolute', inset: 0, background: 'var(--sun-wash)', opacity: washO }} />
+    <div style={{ position: 'absolute', inset: 0, background: 'var(--sun)', opacity: sunO }} />
+    <div style={{ position: 'absolute', left: -200, right: -200, top: 640, height: 900, borderRadius: '50%', background: 'var(--sun-soft)', opacity: Math.max(washO * .9, sunO) }} />
+
+    {/* 标题（一次一条） */}
+    <div style={{ position: 'absolute', left: 80, right: 80, top: 120, opacity: headO, fontWeight: 900, fontSize: 92, lineHeight: 1.12, letterSpacing: -2.5, textAlign: 'center', transform: `translateY(${(1 - headO) * 24}px)` }}>{head && <>{head[0]}<br /><HL>{head[1]}</HL></>}</div>
+
+    {/* Hook 气泡 */}
+    <div style={{ position: 'absolute', left: 90, right: 90, top: 520, transform: `translateY(${bubY}px) scale(${bubS})`, opacity: bubO, transformOrigin: '50% 100%' }}>
+      <div style={{ position: 'relative', background: '#fff', border: '6px solid var(--ink)', borderRadius: 64, padding: '56px 56px', fontWeight: 900, fontSize: 104, lineHeight: 1.2, letterSpacing: -2, minHeight: 380 }}>
+        {Q.slice(0, Math.min(chars, 3))}{chars > 3 && <><br />{Q.slice(3, chars)}</>}<span style={{ display: 'inline-block', width: 8, height: 100, background: 'var(--ink)', marginLeft: 6, verticalAlign: -12, opacity: Math.floor(T * 3) % 2 }} />
+        <span style={{ position: 'absolute', left: '46%', bottom: -40, width: 70, height: 70, background: '#fff', borderRight: '6px solid var(--ink)', borderBottom: '6px solid var(--ink)', transform: 'rotate(45deg)' }} />
+      </div>
+      <div style={{ marginTop: 70, textAlign: 'center', fontSize: 40, fontWeight: 700, color: 'var(--ink-2)' }}>—— 5 岁的小满</div>
+    </div>
+
+    {/* 手机 */}
+    <Phone s={1.55} style={{ position: 'absolute', left: (1080 - 623) / 2, top: 0, transform: `translateY(${phY + 120}px)`, filter: 'drop-shadow(0 40px 60px rgba(31,41,51,.25))' }}>
+      <HomeScreen cards={3} recording={recording} transcript={tr} />
+      {confirm && <div style={{ position: 'absolute', inset: 0, zIndex: 40, background: 'rgba(31,41,51,.38)', display: 'flex', alignItems: 'flex-end', opacity: a(0, 1, A + 1.85, A + 2.1) }}>
+        <div style={{ width: '100%', background: '#fff', borderRadius: '32px 32px 0 0', padding: '22px 22px 44px', display: 'flex', flexDirection: 'column', gap: 16, transform: `translateY(${a(300, 0, A + 1.85, A + 2.2, MOTION.enter)}px)` }}>
+          <span style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink-2)' }}>你想问的是：</span>
+          <div style={{ background: 'var(--sun-wash)', borderRadius: 22, padding: 18, fontWeight: 900, fontSize: 26 }}>{Q}</div>
+          <button className="k-btn k-btn-primary" style={{ transform: `scale(${pressS})` }}>就问这个！</button>
+        </div>
+      </div>}
+    </Phone>
+
+    {/* 制作：为什么要等十分钟（五步清单） */}
+    <div style={{ position: 'absolute', left: 90, right: 90, top: 960, opacity: mkO * listO, display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {STEPS.map(([name, desc], k) => {
+        const on = stepOn(k), done = stepDone(k), o = stepIn(k);
+        return <div key={k} style={{ display: 'flex', alignItems: 'center', gap: 30, padding: '20px 34px', borderRadius: 40, background: on ? 'var(--sun-wash)' : '#fff', border: `5px solid ${on ? 'var(--sun-deep)' : 'var(--line-2)'}`, opacity: .35 + .65 * o, transform: `translateX(${(1 - o) * 60}px) scale(${on ? 1.03 : 1})` }}>
+          <span style={{ flex: 'none', width: 92, height: 92, borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: 'var(--f-num)', fontWeight: 800, fontSize: 50, color: done ? '#fff' : 'var(--ink)', background: done ? 'var(--leaf-ink)' : on ? 'var(--sun)' : 'var(--line)', border: '5px solid var(--ink)' }}>{done ? '✓' : k + 1}</span>
+          <div><div style={{ fontWeight: 900, fontSize: 52, lineHeight: 1.15 }}>{name}</div><div style={{ fontSize: 34, color: 'var(--ink-2)', marginTop: 4 }}>{desc}</div></div>
+        </div>;
+      })}
+    </div>
+
+    {/* 制作收尾：每一步都是现场做的 */}
+    <div style={{ position: 'absolute', left: 90, right: 90, top: 1080, opacity: Math.min(mkO, lineO), transform: `translateY(${(1 - lineO) * 40}px)`, background: '#fff', border: '6px solid var(--ink)', borderRadius: 56, padding: '64px 56px', textAlign: 'center', boxShadow: '0 10px 0 var(--ink)' }}>
+      <div style={{ fontSize: 50, fontWeight: 700, color: 'var(--ink-2)', lineHeight: 1.4 }}>每一步都是现场做的，所以</div>
+      <div style={{ fontSize: 76, fontWeight: 900, lineHeight: 1.25, letterSpacing: -2, marginTop: 26 }}>每个问题都有一集<br /><HL>只属于他的视频</HL></div>
+    </div>
+
+    {/* 成片 */}
+    <div style={{ position: 'absolute', left: 150, width: 780, top: 0, transform: `translateY(${cardY + 220}px)` }}>
+      <div style={{ borderRadius: 56, overflow: 'hidden', border: '6px solid var(--ink)', background: '#FAF6EE', aspectRatio: '3/4', position: 'relative', boxShadow: '0 40px 80px rgba(31,41,51,.22)' }}>
+        <img src="assets/cover-ice.jpg" alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', transform: `scale(${ken})`, transformOrigin: '50% 40%' }} />
+        <span style={{ position: 'absolute', left: '50%', top: '50%', width: 180, height: 180, marginLeft: -90, marginTop: -90, borderRadius: '50%', background: 'var(--sun)', border: '6px solid var(--ink)', display: 'grid', placeItems: 'center', opacity: playO }}><Ic n="play" s={80} fill="var(--ink)" /></span>
+        <div style={{ position: 'absolute', left: 40, right: 40, bottom: 36, height: 16, borderRadius: 9, background: 'rgba(31,41,51,.18)' }}><div style={{ width: `${vp * 100}%`, height: '100%', borderRadius: 9, background: 'var(--sun-deep)' }} /></div>
+      </div>
+    </div>
+
+    {/* 收尾 */}
+    <div style={{ position: 'absolute', left: 80, right: 80, top: 230, opacity: endO, transform: `translateY(${endY}px)`, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 40, textAlign: 'center' }}>
+      <Mark size={48} />
+      <div style={{ fontWeight: 900, fontSize: 112, lineHeight: 1.1, letterSpacing: -3 }}>孩子的为什么<br />小奇画给他看</div>
+    </div>
+    <div style={{ position: 'absolute', left: 140, right: 140, top: 1560, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 22, transform: `scale(${offS})`, opacity: offS > 0 ? 1 : 0 }}>
+      <div style={{ background: 'var(--ink)', color: '#fff', borderRadius: 999, padding: '22px 48px', fontWeight: 900, fontSize: 52, whiteSpace: 'nowrap' }}>首次体验 <span style={{ fontFamily: 'var(--f-num)', color: 'var(--sun)' }}>¥1</span></div>
+      <div style={{ fontSize: 40, fontWeight: 700 }}>App Store 搜「AI为什么100」</div>
+    </div>
+
+    {/* 小奇 */}
+    <div style={{ position: 'absolute', left: botX - 200, top: botY - 210, width: 400, transform: `translateY(${bob}px) scale(${botSc}) rotate(${tilt * .3}deg)` }}>
+      <Bot size={400} mood={mood} still />
+      {mood === 'paint' && <div style={{ position: 'absolute', right: -70, top: 240, width: 140, height: 34, transformOrigin: '0 50%', transform: `rotate(${tilt * 2}deg)` }}><div style={{ position: 'absolute', left: 0, top: 0, width: '70%', height: '100%', background: 'var(--ink)', borderRadius: 18 }} /><div style={{ position: 'absolute', right: 0, top: -14, width: 50, height: 62, background: 'var(--sky-ink)', borderRadius: '20% 60% 60% 20%', border: '5px solid var(--ink)' }} /></div>}
+    </div>
+  </div>;
+}
+
+function Root() {
+  const [t, setTweak] = useTweaks(window.TWEAK_DEFAULTS);
+  return <>
+    <CompositionStage width={1080} height={1920} scenes={window.OM_SCENES} playback={window.OM_PLAYBACK} bg="#FFFCF5"><Piece /></CompositionStage>
+    <TweaksPanel><TweakToggle label="Motion editor" value={t.motionEditor} onChange={v => setTweak('motionEditor', v)} /></TweaksPanel>
+  </>;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(<Root />);
+</script></body></html>

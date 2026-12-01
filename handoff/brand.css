@@ -1,0 +1,32 @@
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700;900&display=swap');
+:root{
+--sun:#FFB300;--sun-deep:#E39A00;--sun-soft:#FFE9A8;--sun-wash:#FFF5D6;
+--ink:#1F2933;--ink-2:#52606D;--ink-3:#8A94A0;
+--paper:#FFFCF5;--card:#FFFFFF;--line:#EFE8D8;--line-2:#E2D9C4;
+--sky:oklch(0.94 0.04 235);--sky-ink:oklch(0.45 0.13 245);
+--leaf:oklch(0.94 0.05 150);--leaf-ink:oklch(0.45 0.11 155);
+--coral:oklch(0.93 0.045 35);--coral-ink:oklch(0.52 0.15 32);
+--grape:oklch(0.93 0.04 300);--grape-ink:oklch(0.45 0.13 300);
+--r-s:12px;--r-m:20px;--r-l:28px;
+--f-cn:"Noto Sans SC","PingFang SC",system-ui,sans-serif;
+--f-num:"Baloo 2","Noto Sans SC",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[data-om-starter="ios-frame"] *{scrollbar-width:none}[data-om-starter="ios-frame"] *::-webkit-scrollbar{display:none}
+a{color:var(--ink);text-decoration:underline;text-decoration-color:var(--sun);text-underline-offset:3px}
+a:hover{color:var(--sun-deep)}
+.k-btn{appearance:none;border:0;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;font-family:var(--f-cn);font-weight:700;color:var(--ink);border-radius:999px;transition:transform .08s,box-shadow .08s}
+.k-btn-primary{background:var(--sun);box-shadow:0 4px 0 var(--sun-deep);min-height:56px;font-size:18px;padding:0 24px}
+.k-btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--sun-deep)}
+.k-btn-ghost{background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line-2),0 3px 0 var(--line);min-height:52px;font-size:16px;padding:0 20px}
+.k-btn-ghost:active{transform:translateY(2px);box-shadow:inset 0 0 0 1.5px var(--line-2),0 1px 0 var(--line)}
+.k-btn-dark{background:var(--ink);color:#fff;box-shadow:0 4px 0 #0d1318;min-height:56px;font-size:18px;padding:0 24px}
+@keyframes k-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes k-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
+@keyframes k-glow{0%,100%{box-shadow:0 0 0 0 rgba(255,179,0,.0)}50%{box-shadow:0 0 0 6px rgba(255,179,0,.35)}}
+@keyframes k-wave{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes k-ring{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}
+@keyframes k-caret{0%,50%{opacity:1}51%,100%{opacity:0}}
+@keyframes k-stripe{to{background-position:28px 0}}
+@keyframes k-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes k-tilt{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
